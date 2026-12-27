@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leitura de Períodos (12 Meses) | Triagem Estratégica</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Montserrat:wght@300;400;600;700;800&display=swap');
+
+        :root {
+            --bg-color: #0a0a0a;
+            --surface-color: #141414;
+            --surface-hover: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-muted: #a3a3a3;
+            --accent-gold: #c5a059;
+            --accent-gold-hover: #dfb96f;
+            --alert-red: #b3261e;
+            --border-subtle: #2a2a2a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Montserrat', sans-serif;
+            line-height: 1.7;
+            padding: 50px 20px 80px;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .etapa {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .etapa.ativa {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            line-height: 1.3;
+            color: var(--accent-gold);
+            margin-bottom: 24px;
+        }
+
+        p {
+            font-size: 1.05rem;
+            color: var(--text-main);
+            margin-bottom: 18px;
+        }
+
+        .muted { color: var(--text-muted); }
+
+        .benefits {
+            list-style: none;
+            margin: 24px 0 28px;
+            padding: 22px;
+            background-color: var(--surface-color);
+            border-left: 3px solid var(--accent-gold);
+        }
+
+        .benefits li {
+            position: relative;
+            padding-left: 24px;
+            margin-bottom: 12px;
+            font-size: 0.98rem;
+        }
+
+        .benefits li:last-child { margin-bottom: 0; }
+        .benefits li::before {
+            content: "✦";
+            position: absolute;
+            left: 0;
+            color: var(--accent-gold);
+        }
+
+        .warning-box {
+            margin: 28px 0;
+            padding: 22px;
+            background-color: #110c0c;
+            border-left: 3px solid var(--alert-red);
+        }
+
+        .warning-title {
+            font-weight: 700;
+            color: #ff6b63;
+            margin-bottom: 14px;
+        }
+
+        .filter-list { list-style: none; margin-bottom: 14px; }
+        .filter-list li {
+            margin-bottom: 8px;
+            padding-left: 18px;
+            position: relative;
+            color: #d4d4d4;
+        }
+        .filter-list li::before {
+            content: "—";
+            position: absolute;
+            left: 0;
+            color: var(--accent-gold);
+        }
+
+        .cta-lead {
+            font-weight: 600;
+            color: var(--accent-gold);
+            margin: 24px 0;
+        }
+
+        /* BLOCO GATO + BOTÃO */
+        .cta-gato-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 340px;
+            margin: 30px auto 0;
+        }
+
+        .cta-gato-box .cat-img {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            object-position: bottom;
+            display: block;
+            border-radius: 0;
+            mix-blend-mode: normal;
+        }
+
+        .cta-gato-box .btn-start,
+        .cta-gato-box .btn-secundario {
+            width: 94%;
+            padding: 22px 24px;
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-align: center;
+            margin-top: 6px;
+            border-radius: 8px;
+        }
+
+        /* INPUTS E TEXTAREA */
+        .campo-texto, .campo-area {
+            width: 100%;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-subtle);
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1rem;
+            padding: 16px;
+            border-radius: 4px;
+            margin: 12px 0 24px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .campo-texto:focus, .campo-area:focus {
+            border-color: var(--accent-gold);
+        }
+
+        .campo-area {
+            min-height: 140px;
+            resize: vertical;
+        }
+
+        /* ALTERNATIVAS (ESTILO A, B, C...) */
+        .opcoes-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0 28px;
+        }
+
+        .opcao-btn {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            width: 100%;
+            text-align: left;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            padding: 16px 18px;
+            border-radius: 6px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.98rem;
+            line-height: 1.5;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .opcao-btn:hover {
+            background-color: var(--surface-hover);
+            border-color: var(--accent-gold);
+        }
+
+        .opcao-btn.selecionada {
+            background-color: rgba(197, 160, 89, 0.14);
+            border-color: var(--accent-gold);
+            color: #fff;
+        }
+
+        .opcao-letra {
+            flex-shrink: 0;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background-color: rgba(197, 160, 89, 0.18);
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2px;
+        }
+
+        .opcao-btn.selecionada .opcao-letra {
+            background-color: var(--accent-gold);
+            color: #000;
+        }
+
+        .erro-msg {
+            color: #ff6b63;
+            font-size: 0.9rem;
+            margin-top: -12px;
+            margin-bottom: 18px;
+            display: none;
+        }
+
+        /* TELA DE DESQUALIFICAÇÃO */
+        .status-badge {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #ff6b63;
+            border: 1px solid var(--alert-red);
+            background-color: rgba(179, 38, 30, 0.12);
+            padding: 6px 14px;
+            border-radius: 2px;
+            margin-bottom: 20px;
+        }
+
+        .desqualificada-box {
+            background-color: var(--surface-color);
+            border-left: 3px solid var(--alert-red);
+            padding: 24px;
+            margin: 24px 0 32px;
+        }
+
+        /* BOTÕES PRINCIPAIS */
+        .btn-start {
+            display: inline-block;
+            background-color: var(--accent-gold);
+            color: #000;
+            padding: 16px 36px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .btn-start:hover {
+            background-color: var(--accent-gold-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 18px rgba(197, 160, 89, 0.35);
+        }
+
+        .btn-secundario {
+            display: inline-block;
+            background-color: transparent;
+            color: var(--accent-gold);
+            border: 1px solid var(--accent-gold);
+            padding: 14px 28px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: all 0.25s ease;
+        }
+
+        .btn-secundario:hover {
+            background-color: rgba(197, 160, 89, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .btn-wpp {
+            background-color: #25D366;
+            color: #000;
+        }
+
+        .btn-wpp:hover {
+            background-color: #2ee673;
+            box-shadow: 0 4px 18px rgba(37, 211, 102, 0.35);
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 36px 16px 60px; }
+            .btn-start, .btn-secundario { width: 100%; text-align: center; }
+            .cta-gato-box .btn-start,
+            .cta-gato-box .btn-secundario { width: 94%; font-size: 1.1rem; padding: 18px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<main class="container">
+
+    <!-- ETAPA 1 -->
+    <section class="etapa ativa" id="etapa-1">
+        <h1>Leitura de Períodos (12 Meses) — pare de tomar decisões no escuro. Mapeie os próximos ciclos com clareza analítica e corte o que só consome a sua energia.</h1>
+        <p>Tomar decisões grandes no meio do ruído custa caro. Mudar de trabalho, encerrar um relacionamento, trocar de cidade ou sustentar um projeto que já deu sinais de desgaste: o problema raramente é falta de coragem, é falta de dados claros sobre o terreno onde você está pisando.</p>
+        <p>Meu trabalho é tirar a névoa do tabuleiro. Antes de você gastar mais um ano insistindo no que já morreu, nós mapeamos o cenário inteiro.</p>
+
+        <ul class="benefits">
+            <li><strong>Leitura de Períodos (12 meses):</strong> mapeamento detalhado das áreas centrais da sua vida (mente, finanças, trabalho, casa, relacionamentos, projetos, saúde e pontos cegos).</li>
+            <li><strong>Diagnóstico de risco e oportunidade:</strong> o que precisa ser encerrado agora, onde está o vazamento de energia e quais janelas de tempo jogam a seu favor.</li>
+            <li><strong>Direcionamento para transições:</strong> clareza prática para decisões grandes, sem romantismo e sem consolo vazio.</li>
+            <li><strong>Farmácia da Floresta:</strong> indicações botânicas e banhos com base no conhecimento amazônico, caso o seu cenário peça limpeza energética direcionada.</li>
+            <li><strong>Relatório Analítico em até 24h úteis:</strong> documento estruturado com o diagnóstico da sessão e o plano de ação — para você consultar quando a emoção tentar nublar a lógica.</li>
+        </ul>
+
+        <div class="warning-box">
+            <p class="warning-title">◈ Esta auditoria é apenas para quem:</p>
+            <ul class="filter-list">
+                <li>Precisa de direcionamento real sobre carreira, dinheiro ou mudanças grandes de vida</li>
+                <li>Prefere ouvir a verdade estruturada em vez de validação emocional</li>
+                <li>Valoriza método, pontualidade e está pronta para investir em uma análise profunda</li>
+            </ul>
+            <p class="muted" style="margin-bottom: 0;">Se você quer apenas "tirar uma cartinha rápida pra saber se ele ainda pensa em você" ou busca alguém para passar a mão na sua cabeça, esta leitura não é para você.</p>
+        </div>
+
+        <p class="cta-lead">▸ Responda à triagem abaixo para avaliarmos se esta leitura faz sentido para o seu momento.</p>
+
+        <div class="cta-gato-box">
+            <img src="gato_1.png" alt="Gato observando" class="cat-img">
+            <button type="button" class="btn-start" onclick="irPara('etapa-2')">Começar →</button>
+        </div>
+    </section>
+
+    <!-- ETAPA 2 -->
+    <section class="etapa" id="etapa-2">
+        <h1>Oráculo não é entretenimento. É leitura de cenário.</h1>
+        <p>A maioria das pessoas chega travada não porque o problema é impossível, mas porque está dentro do furacão tentando adivinhar o próximo passo.</p>
+        <p>Eu não trabalho com previsões vagas ou frases bonitas. O foco aqui é identificar padrões ocultos, cortar desperdício de tempo e te devolver o controle prático das suas escolhas.</p>
+
+        <div class="cta-gato-box">
+            <img src="gato_1.png" alt="Gato observando" class="cat-img">
+            <button type="button" class="btn-start" onclick="irPara('etapa-3')">Continuar →</button>
+        </div>
+    </section>
+
+    <!-- ETAPA 3 -->
+    <section class="etapa" id="etapa-3">
+        <h1>Método científico, lógica de sistemas e raiz amazônica.</h1>
+        <p>Com formação em Geoquímica, anos de atuação em tecnologia e auditoria, e uma vivência oracular enraizada na Amazônia, eu trato o oculto com o mesmo rigor com que trato um diagnóstico técnico: sem achismos, sem teatralidade e sem enrolação.</p>
+        <p>Eu não faço "consultinha". Eu faço leitura de terreno e entrego rota de saída.</p>
+
+        <div class="cta-gato-box">
+            <img src="gato_1.png" alt="Gato observando" class="cat-img">
+            <button type="button" class="btn-start" onclick="irPara('etapa-4')">Continuar →</button>
+        </div>
+    </section>
+
+    <!-- ETAPA 4: FILTRO A/B -->
+    <section class="etapa" id="etapa-4">
+        <h1>Regra básica: respeito mútuo ao tempo.</h1>
+        <p>Minha agenda é enxuta porque cada leitura exige preparo e análise real. Se o seu perfil for aprovado nesta triagem, você tem <strong>24 horas</strong> para responder ao meu contato no WhatsApp e confirmar o protocolo. Se você costuma sumir ou está preenchendo só por curiosidade, não avance.</p>
+        <p><strong>Você está alinhada com essa regra?</strong></p>
+
+        <div class="opcoes-lista">
+            <button type="button" class="opcao-btn" onclick="irPara('etapa-5')">
+                <span class="opcao-letra">A</span>
+                <span>Sim, estou alinhada e quero seguir com a triagem.</span>
+            </button>
+            <button type="button" class="opcao-btn" onclick="irPara('etapa-desqualificada')">
+                <span class="opcao-letra">B</span>
+                <span>Não tenho essa disponibilidade agora e vou parar por aqui.</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ETAPA 5 -->
+    <section class="etapa" id="etapa-5">
+        <h1>Triagem iniciada.</h1>
+        <p>Abro poucas vagas por mês justamente para manter o nível de profundidade de cada relatório.</p>
+        <p>Antes de ir para as perguntas de perfil, preciso saber quem você é e onde te encontrar.</p>
+        <button type="button" class="btn-start" onclick="irPara('etapa-nome')">Continuar →</button>
+    </section>
+
+    <!-- DADOS: NOME -->
+    <section class="etapa" id="etapa-nome">
+        <h1>Qual é o seu nome completo?</h1>
+        <input type="text" id="input-nome" class="campo-texto" placeholder="Digite seu nome...">
+        <p class="erro-msg" id="erro-nome">Por favor, preencha seu nome para continuar.</p>
+        <button type="button" class="btn-start" onclick="salvarTexto('nome', 'input-nome', 'erro-nome', 'etapa-insta-nome')">Avançar →</button>
+    </section>
+
+    <!-- DADOS: NOME NO INSTAGRAM -->
+    <section class="etapa" id="etapa-insta-nome">
+        <h1>Qual nome aparece no seu perfil do Instagram?</h1>
+        <input type="text" id="input-insta-nome" class="campo-texto" placeholder="Ex: Ana Souza">
+        <p class="erro-msg" id="erro-insta-nome">Por favor, informe o nome do seu Instagram.</p>
+        <button type="button" class="btn-start" onclick="salvarTexto('instaNome', 'input-insta-nome', 'erro-insta-nome', 'etapa-insta-user')">Avançar →</button>
+    </section>
+
+    <!-- DADOS: @ DO INSTAGRAM -->
+    <section class="etapa" id="etapa-insta-user">
+        <h1>Qual é o seu @ do Instagram?</h1>
+        <input type="text" id="input-insta-user" class="campo-texto" placeholder="Ex: @seuperfil">
+        <p class="erro-msg" id="erro-insta-user">Por favor, informe o seu @ do Instagram.</p>
+        <button type="button" class="btn-start" onclick="salvarTexto('instaUser', 'input-insta-user', 'erro-insta-user', 'etapa-transicao-1')">Avançar →</button>
+    </section>
+
+    <!-- TRANSIÇÃO -->
+    <section class="etapa" id="etapa-transicao-1">
+        <h1>Dados registrados. Agora vamos ao diagnóstico.</h1>
+        <p>Responda às próximas perguntas com honestidade brutal. Não importa o cenário ideal — importa onde você está hoje e o que está disposta a mover.</p>
+        <button type="button" class="btn-start" onclick="irPara('etapa-porque')">Continuar →</button>
+    </section>
+
+    <!-- PERGUNTA ABERTA -->
+    <section class="etapa" id="etapa-porque">
+        <h1>Qual é o nó exato que você precisa desatar agora — e por que resolver isso é prioridade para você neste momento?</h1>
+        <p class="muted">Eu leio cada aplicação pessoalmente. Respostas genéricas ou em branco são descartadas na hora. Seja objetiva e diga o que realmente está em jogo.</p>
+        <textarea id="input-porque" class="campo-area" placeholder="Descreva o seu cenário atual e o que você precisa definir nos próximos meses..."></textarea>
+        <p class="erro-msg" id="erro-porque">Essa resposta é obrigatória. Seja específica para continuar.</p>
+        <button type="button" class="btn-start" onclick="salvarTexto('porque', 'input-porque', 'erro-porque', 'etapa-permissao-8')">Avançar →</button>
+    </section>
+
+    <!-- PERMISSÃO PARA AS 8 PERGUNTAS -->
+    <section class="etapa" id="etapa-permissao-8">
+        <h1>Posso fazer 8 perguntas objetivas para fechar a sua avaliação de perfil?</h1>
+        <button type="button" class="btn-start" onclick="irPara('etapa-intro-8')">Pode fazer →</button>
+    </section>
+
+    <!-- INTRO DAS 8 PERGUNTAS -->
+    <section class="etapa" id="etapa-intro-8">
+        <h1>8 perguntas diretas.</h1>
+        <p>Sem filtro, sem resposta "bonitinha" — marque exatamente a sua realidade hoje.</p>
+        <button type="button" class="btn-start" onclick="iniciarPerguntas()">Começar perguntas →</button>
+    </section>
+
+    <!-- CONTAINER DINÂMICO DAS 8 PERGUNTAS -->
+    <section class="etapa" id="etapa-quiz">
+        <h1 id="quiz-titulo"></h1>
+        <div class="opcoes-lista" id="quiz-opcoes"></div>
+        <p class="erro-msg" id="erro-quiz">Selecione uma opção para avançar.</p>
+        <button type="button" class="btn-start" onclick="avancarQuiz()">Avançar →</button>
+    </section>
+
+    <!-- ETAPA FINAL: ENVIO PARA O WHATSAPP -->
+    <section class="etapa" id="etapa-final">
+        <h1>Triagem concluída.</h1>
+        <p>Clique no botão abaixo para enviar o seu resumo de respostas direto para o meu WhatsApp. Eu vou analisar o seu perfil e retorno com a confirmação se seguiremos para o pagamento e agendamento.</p>
+
+        <div class="cta-gato-box">
+            <img src="gato_1.png" alt="Gato observando" class="cat-img">
+            <button type="button" class="btn-start btn-wpp" onclick="enviarWhatsApp()">Enviar para WhatsApp →</button>
+        </div>
+    </section>
+
+    <!-- ETAPA DE DESQUALIFICAÇÃO (BLOQUEIO AUTOMÁTICO) -->
+    <section class="etapa" id="etapa-desqualificada">
+        <span class="status-badge">◈ Protocolo Pausado</span>
+        <h1>Este ainda não é o momento certo para a sua leitura.</h1>
+
+        <div class="desqualificada-box">
+            <p>Agradeço pela transparência. Uma auditoria estratégica só funciona quando existem dois fatores na mesa: <strong>autonomia para decidir</strong> e <strong>disponibilidade real para investir e agir agora</strong>.</p>
+            <p style="margin-bottom: 0;">Sem isso, o relatório vira apenas leitura acumulada — e eu não conduzo processos que não vão gerar movimento.</p>
+        </div>
+
+        <p class="muted">Quando o seu cenário mudar, a porta estará aberta para uma nova triagem.</p>
+
+        <div class="cta-gato-box">
+            <img src="gato_1.png" alt="Gato observando" class="cat-img">
+            <!-- Substitua pelo link do seu Instagram ou site principal -->
+            <a href="https://instagram.com/SEU_PERFIL" target="_blank" class="btn-secundario">
+                Acompanhar nos bastidores →
+            </a>
+        </div>
+    </section>
+
+</main>
+
+<script>
+    const numeroWhatsApp = "5591981405364";
+
+    const respostas = {
+        nome: "",
+        instaNome: "",
+        instaUser: "",
+        porque: "",
+        quiz: {}
+    };
+
+    const perguntas = [
+        {
+            chave: "1/8 Ocupação atual",
+            titulo: "1/8 — Qual é a sua ocupação atual?",
+            opcoes: [
+                "Trabalho com CLT ou tenho meu próprio negócio",
+                "Estou em transição — mudando de emprego, carreira ou país",
+                "Estou sem trabalho no momento e buscando direcionamento",
+                "Sou estudante ou ainda não trabalho"
+            ]
+        },
+        {
+            chave: "2/8 Renda mensal",
+            titulo: "2/8 — Qual é a sua renda mensal atual? (em reais ou equivalente)",
+            opcoes: [
+                "Menos de R$3.000",
+                "Entre R$3.000 e R$6.000",
+                "Entre R$6.000 e R$12.000",
+                "Acima de R$12.000",
+                "Não tenho renda"
+            ]
+        },
+        {
+            chave: "3/8 Motivo atual",
+            titulo: "3/8 — O que está te trazendo até aqui agora?",
+            opcoes: [
+                "Incertezas no trabalho — não sei se fico, se mudo, se arrisco",
+                "Dúvida sobre minha vida fora do Brasil",
+                "Quero me reconectar comigo mesma e com a minha espiritualidade",
+                "Quero ter uma visão geral da minha vida nesse ano com o tarô",
+                "Estou passando por um momento difícil na vida num geral",
+                "Problemas de relacionamento"
+            ]
+        },
+        {
+            chave: "4/8 Prazo",
+            titulo: "4/8 — Em quanto tempo você quer dar esse passo?",
+            opcoes: [
+                "Quero começar agora, estou pronta",
+                "Nos próximos 30 dias",
+                "Em até 3 meses",
+                "Mais pra frente (não tenho data definida)"
+            ]
+        },
+        {
+            chave: "5/8 Decisão financeira",
+            titulo: "5/8 — Você pode tomar uma decisão financeira sozinha, sem precisar consultar outra pessoa?",
+            opcoes: [
+                "Sim, decido sozinha",
+                "Preciso que meu marido/esposa/familiar esteja na conversa para decidirmos juntas",
+                "Não consigo decidir sozinha e a pessoa não pode participar"
+            ],
+            bloqueio: [2]
+        },
+        {
+            chave: "6/8 Formato e investimento",
+            titulo: "6/8 — Qual formato faz mais sentido para o seu momento e orçamento hoje?",
+            opcoes: [
+                "Leitura de Períodos (12 meses) [VALOR] — mapeamento completo + Relatório Analítico + orientações da Farmácia da Floresta",
+                "Protocolo das Cinzas (Consultoria Tática) [VALOR] — foco cirúrgico em uma crise, transição ou corte específico",
+                "Leitura Pontual Direta [VALOR] — resposta objetiva para uma única questão",
+                "Não posso investir em nada agora"
+            ],
+            bloqueio: [3]
+        },
+        {
+            chave: "7/8 Forma de pagamento",
+            titulo: "7/8 — Como você pretende investir?",
+            opcoes: [
+                "Pix ou cartão — consigo decidir e pagar agora",
+                "À vista em euros, dólar, libra ou outra moeda por Wise, Revolut ou PayPal",
+                "Cartão de crédito parcelado em até 12x (com juros da plataforma)",
+                "Não posso investir no momento"
+            ],
+            bloqueio: [3]
+        },
+        {
+            chave: "8/8 Pronta para investir",
+            titulo: "8/8 — Se estivermos 100% alinhadas de que posso te guiar para o resultado que você busca, você está pronta para investir durante a nossa conversa?",
+            opcoes: [
+                "Sim, eu decido e invisto na hora",
+                "Sim, mas preciso que o decisor esteja presente na conversa",
+                "Não, não consigo investir agora"
+            ],
+            bloqueio: [2]
+        }
+    ];
+
+    let indiceQuiz = 0;
+    let selecaoAtual = "";
+    let indiceSelecionado = -1;
+    const letras = ["A", "B", "C", "D", "E", "F"];
+
+    function irPara(idDestino) {
+        document.querySelectorAll('.etapa').forEach(el => el.classList.remove('ativa'));
+        document.getElementById(idDestino).classList.add('ativa');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function salvarTexto(campo, idInput, idErro, proximoId) {
+        const valor = document.getElementById(idInput).value.trim();
+        const erro = document.getElementById(idErro);
+        if (!valor) {
+            erro.style.display = 'block';
+            return;
+        }
+        erro.style.display = 'none';
+        respostas[campo] = valor;
+        irPara(proximoId);
+    }
+
+    function iniciarPerguntas() {
+        indiceQuiz = 0;
+        renderizarPergunta();
+        irPara('etapa-quiz');
+    }
+
+    function renderizarPergunta() {
+        const p = perguntas[indiceQuiz];
+        selecaoAtual = "";
+        indiceSelecionado = -1;
+        document.getElementById('erro-quiz').style.display = 'none';
+        document.getElementById('quiz-titulo').textContent = p.titulo;
+
+        const container = document.getElementById('quiz-opcoes');
+        container.innerHTML = "";
+
+        p.opcoes.forEach((texto, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opcao-btn';
+            btn.innerHTML = `<span class="opcao-letra">${letras[idx]}</span><span>${texto}</span>`;
+            btn.onclick = () => {
+                document.querySelectorAll('#quiz-opcoes .opcao-btn').forEach(b => b.classList.remove('selecionada'));
+                btn.classList.add('selecionada');
+                selecaoAtual = `${letras[idx]}) ${texto}`;
+                indiceSelecionado = idx;
+                document.getElementById('erro-quiz').style.display = 'none';
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    function avancarQuiz() {
+        if (!selecaoAtual) {
+            document.getElementById('erro-quiz').style.display = 'block';
+            return;
+        }
+
+        const p = perguntas[indiceQuiz];
+
+        if (p.bloqueio && p.bloqueio.includes(indiceSelecionado)) {
+            irPara('etapa-desqualificada');
+            return;
+        }
+
+        respostas.quiz[p.chave] = selecaoAtual;
+        indiceQuiz++;
+
+        if (indiceQuiz < perguntas.length) {
+            renderizarPergunta();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+            irPara('etapa-final');
+        }
+    }
+
+    function enviarWhatsApp() {
+        let msg = `*NOVA TRIAGEM — LEITURA DE PERÍODOS*\n\n`;
+        msg += `*Nome:* ${respostas.nome}\n`;
+        msg += `*Nome no Instagram:* ${respostas.instaNome}\n`;
+        msg += `*@ do Instagram:* ${respostas.instaUser}\n\n`;
+        msg += `*Nó atual / Prioridade:*\n${respostas.porque}\n\n`;
+        msg += `*--- RESPOSTAS DA TRIAGEM ---*\n`;
+
+        for (const [pergunta, resposta] of Object.entries(respostas.quiz)) {
+            msg += `\n*${pergunta}:*\n${resposta}\n`;
+        }
+
+        const url = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(msg)}`;
+        window.open(url, "_blank");
+    }
+</script>
+
+</body>
+</html>
